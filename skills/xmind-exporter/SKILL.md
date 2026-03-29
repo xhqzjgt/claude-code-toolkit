@@ -70,26 +70,26 @@ XMind 文件是一个 ZIP 压缩包，包含：
 
 ## 执行脚本
 
-脚本位置: `scripts/xmind_exporter.py`
+脚本位置（安装后）: `~/.claude/skills/xmind-exporter/scripts/xmind_exporter.py`
 
 支持三种输入格式，自动检测缩进宽度：
 
 ### 方式1：从 Markdown 文件导出
 
 ```bash
-python scripts/xmind_exporter.py --title "主题标题" --markdown input.md --output output.xmind
+python3 ~/.claude/skills/xmind-exporter/scripts/xmind_exporter.py --title "主题标题" --markdown input.md --output output.xmind
 ```
 
 ### 方式2：从 JSON 文件导出
 
 ```bash
-python scripts/xmind_exporter.py --title "主题标题" --input data.json --output output.xmind
+python3 ~/.claude/skills/xmind-exporter/scripts/xmind_exporter.py --title "主题标题" --input data.json --output output.xmind
 ```
 
 ### 方式3：从标准输入导出（管道）
 
 ```bash
-echo '{"children": [{"title": "节点1"}, {"title": "节点2"}]}' | python scripts/xmind_exporter.py --title "主题"
+echo '{"children": [{"title": "节点1"}, {"title": "节点2"}]}' | python3 ~/.claude/skills/xmind-exporter/scripts/xmind_exporter.py --title "主题"
 ```
 
 ## Markdown 格式说明

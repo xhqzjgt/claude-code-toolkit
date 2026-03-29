@@ -41,12 +41,25 @@ Get-ChildItem -Path (Join-Path $toolkitDir "skills") -Directory | ForEach-Object
 }
 
 # 安装 commands
-Write-Host "  [4/4] Installing commands..." -ForegroundColor Yellow
+Write-Host "  [4/5] Installing commands..." -ForegroundColor Yellow
 $commandsDir = Join-Path $claudeDir "commands"
 if (-not (Test-Path $commandsDir)) {
     New-Item -ItemType Directory -Path $commandsDir -Force | Out-Null
 }
 Copy-Item -Path (Join-Path $toolkitDir "commands\*.md") -Destination $commandsDir -Force
+
+# 安装 templates（不覆盖已有文件）
+Write-Host "  [5/5] Installing templates..." -ForegroundColor Yellow
+$templatesDir = Join-Path $claudeDir "templates"
+if (-not (Test-Path $templatesDir)) {
+    New-Item -ItemType Directory -Path $templatesDir -Force | Out-Null
+}
+Get-ChildItem -Path (Join-Path $toolkitDir "templates") -File | ForEach-Object {
+    $dest = Join-Path $templatesDir $_.Name
+    if (-not (Test-Path $dest)) {
+        Copy-Item -Path $_.FullName -Destination $dest
+    }
+}
 
 Write-Host ""
 Write-Host "Installation complete!" -ForegroundColor Green

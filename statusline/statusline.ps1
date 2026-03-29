@@ -111,6 +111,20 @@ if (-not $currentDir) {
 }
 $dirName = if ($currentDir) { Split-Path $currentDir -Leaf } else { 'unknown' }
 
+# Git branch
+$branch = $null
+try {
+  $gitResult = & git -C ($currentDir ?? (Get-Location).Path) rev-parse --abbrev-ref HEAD 2>$null
+  if ($LASTEXITCODE -eq 0 -and $gitResult -and $gitResult -ne 'HEAD') {
+    $branch = $gitResult.Trim()
+  } elseif ($LASTEXITCODE -eq 0) {
+    # detached HEAD: show short hash
+    $hashResult = & git -C ($currentDir ?? (Get-Location).Path) rev-parse --short HEAD 2>$null
+    if ($LASTEXITCODE -eq 0 -and $hashResult) { $branch = $hashResult.Trim() }
+  }
+} catch {}
+$dirLabel = if ($branch) { "$dirName ($branch)" } else { $dirName }
+
 $usedTokens = 0
 if ($ctx.context_window) {
   $usage = $ctx.context_window.current_usage
@@ -164,4 +178,4 @@ if ($subscription) {
   $q7Reset = Format-ResetTime -Value $q7.resets_at -Pattern 'MM-dd HH:mm'
 }
 
-Write-Output ("{0} | ctx {1} | 5h {2} @{3} | 7d {4} @{5}" -f $dirName, $ctxText, $q5Text, $q5Reset, $q7Text, $q7Reset)
+Write-Output ("{0} | ctx {1} | 5h {2} @{3} | 7d {4} @{5}" -f $dirLabel, $ctxText, $q5Text, $q5Reset, $q7Text, $q7Reset)
