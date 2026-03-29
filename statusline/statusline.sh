@@ -2,12 +2,15 @@
 # Claude Code statusline for macOS/Linux
 # Displays: project dir | ctx tokens | ZenMux 5h quota | ZenMux 7d quota
 
+# Load .env for non-interactive shells (macOS doesn't expose .zshrc vars to subprocesses)
+[ -f ~/.claude/.env ] && set -a && . ~/.claude/.env && set +a
+
 # Read stdin and pass to Python via env var (avoids multiple python3 processes)
 export _STATUSLINE_CTX
 _STATUSLINE_CTX=$(cat)
 
 python3 << 'PYEOF'
-import json, os, datetime, urllib.request, urllib.error, subprocess
+import json, os, datetime, ssl, urllib.request, urllib.error, subprocess
 from datetime import timezone
 
 CACHE_FILE = os.path.expanduser("~/.claude/statusline-zenmux-cache.json")
@@ -79,17 +82,24 @@ def write_cache(data):
         pass
 
 # --- ZenMux quota (optional) ---
+def fetch_subscription(api_key):
+    url = "https://zenmux.ai/api/v1/management/subscription/detail"
+    headers = {"Authorization": f"Bearer {api_key}"}
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        resp = urllib.request.urlopen(req, timeout=5)
+    except urllib.error.URLError:
+        resp = urllib.request.urlopen(req, timeout=5, context=ssl._create_unverified_context())
+    d = json.loads(resp.read().decode())
+    if d.get("success") and d.get("data"):
+        return d["data"]
+    return None
+
 subscription = read_cache()
 if subscription is None and api_key:
     try:
-        req = urllib.request.Request(
-            "https://zenmux.ai/api/v1/management/subscription/detail",
-            headers={"Authorization": f"Bearer {api_key}"},
-        )
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            d = json.loads(resp.read().decode())
-        if d.get("success") and d.get("data"):
-            subscription = d["data"]
+        subscription = fetch_subscription(api_key)
+        if subscription:
             write_cache(subscription)
     except Exception:
         pass
